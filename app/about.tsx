@@ -58,7 +58,7 @@ export default function AboutScreen() {
       <View style={styles.hero}>
         <Text style={styles.heroTitle}>Why We Created Festify</Text>
         <Text style={styles.heroSubtitle}>
-          Understanding the challenges students face with event management and creating a solution that truly serves their needs.
+          This app is developed as a prototype for our Design Thinking project and is built focused on campus events at VNR Vignana Jyothi Institute of Engineering & Technology, Hyderabad, Telangana.
         </Text>
       </View>
 
@@ -132,7 +132,7 @@ export default function AboutScreen() {
       <View style={styles.missionCard}>
         <Text style={styles.missionTitle}>Our Mission</Text>
         <Text style={styles.missionText}>
-          To create a seamless, eco-friendly, and engaging platform that brings every college event to students' fingertips, 
+          To create a seamless, eco-friendly, and engaging platform that brings every campus event to students' fingertips at VNR Vignana Jyothi Institute of Engineering & Technology, 
           fostering stronger campus communities through technology.
         </Text>
       </View>

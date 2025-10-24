@@ -99,7 +99,19 @@ export default function EventDetailsScreen() {
           text: "Register", 
           onPress: () => {
             setIsRegistered(true);
-            Alert.alert("Success!", "You have been registered for this event. Your QR pass is ready!");
+            Alert.alert(
+              "Success!", 
+              "You have been registered for this event. Redirecting to your QR pass...",
+              [
+                {
+                  text: "OK",
+                  onPress: () => {
+                    // Automatically navigate to QR pass
+                    router.push(`/events/qrpass?eventId=${event.id}`);
+                  }
+                }
+              ]
+            );
           }
         }
       ]

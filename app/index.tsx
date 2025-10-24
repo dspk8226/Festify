@@ -40,9 +40,9 @@ export default function HomeScreen() {
       {/* Hero Section */}
       <View style={styles.hero}>
         <Text style={styles.heroTitle}>Festify</Text>
-        <Text style={styles.heroSubtitle}>All Your College Events. One Festify.</Text>
+        <Text style={styles.heroSubtitle}>All Your Campus Events. One Festify.</Text>
         <Text style={styles.heroDescription}>
-          Bringing every college event to your fingertips with seamless digital passes and real-time updates.
+          Your all-access digital hub for VNR VJIET — seamless event passes and real-time campus updates at your fingertips.
         </Text>
         <View style={styles.heroButtons}>
           <TouchableOpacity style={styles.btnPrimary} onPress={() => router.push("/events")}>
@@ -72,23 +72,11 @@ export default function HomeScreen() {
       <View style={styles.ctaSection}>
         <Text style={styles.ctaTitle}>Join Festify</Text>
         <Text style={styles.ctaSubtitle}>
-          Bringing Every College Event to Your Fingertips
+          Bringing Every Campus Event to Your Fingertips
         </Text>
         <TouchableOpacity style={styles.ctaButton}>
           <Text style={styles.ctaButtonText}>Get Started Today</Text>
         </TouchableOpacity>
-      </View>
-
-      {/* Navigation Hint */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Explore More</Text>
-        <View style={styles.navigationHint}>
-          <MaterialCommunityIcons name="menu" size={32} color={COLORS.primary} />
-          <Text style={styles.hintTitle}>Use the Menu</Text>
-          <Text style={styles.hintText}>
-            Tap the menu button (☰) in the top-left corner to explore all features of Festify
-          </Text>
-        </View>
       </View>
     </ScrollView>
   );
@@ -249,25 +237,5 @@ const styles = StyleSheet.create({
     color: COLORS.accent,
     fontWeight: "bold",
     fontSize: 16,
-  },
-  navigationHint: {
-    backgroundColor: COLORS.card,
-    padding: SPACING.lg,
-    borderRadius: BORDER_RADIUS.lg,
-    alignItems: "center",
-    ...SHADOWS.md,
-  },
-  hintTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: COLORS.text,
-    marginTop: SPACING.md,
-    marginBottom: SPACING.sm,
-  },
-  hintText: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    textAlign: "center",
-    lineHeight: 20,
   },
 });

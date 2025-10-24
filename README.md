@@ -1,15 +1,18 @@
-# Festify - College Event Management App
+# Festify - Campus Event Management App
 
-A modern, interactive, and responsive mobile application designed to centralize all college events in one digital platform. Festify simplifies event discovery, registration, and participation for students while enabling organizers to manage events efficiently.
+A modern, interactive, and responsive mobile application designed to centralize all campus events in one digital platform. Festify simplifies event discovery, registration, and participation for students while enabling organizers to manage events efficiently.
+
+**This app is developed as a prototype for our Design Thinking project at VNR Vignana Jyothi Institute of Engineering & Technology, Hyderabad, Telangana.**
 
 ## 🎯 Key Features
 
-- **Digital QR Passes**: Instant QR code generation for seamless event entry
+- **Digital QR Passes**: Instant QR code generation for seamless event entry (automatically generated after registration)
 - **Real-Time Updates**: Push notifications for event changes and reminders
 - **Centralized Events**: All campus events in one unified platform
 - **User Dashboards**: Separate interfaces for students, organizers, and administrators
 - **Participation Tracking**: Complete history of event engagement
 - **Eco-Friendly**: 100% paperless event management system
+- **Campus-Focused**: Specifically designed for VNR Vignana Jyothi Institute of Engineering & Technology
 
 ## 📱 App Screens
 
@@ -166,4 +169,4 @@ Festify transforms campus event management by:
 
 ---
 
-**Made with ❤️ for campus communities worldwide**
+**Made with ❤️ for the VNR Vignana Jyothi Institute of Engineering & Technology community**

@@ -36,19 +36,19 @@ export default function ContactScreen() {
     {
       icon: "email",
       title: "Email",
-      value: "hello@festify.app",
+      value: "festify@vnrvjiet.in",
       description: "Send us an email anytime"
     },
     {
       icon: "phone",
       title: "Phone",
-      value: "+1 (555) 123-4567",
+      value: "+91 XXX XXX XXXX",
       description: "Call us during business hours"
     },
     {
       icon: "map-marker",
       title: "Office",
-      value: "San Francisco, CA",
+      value: "VNRVJIET, HYD",
       description: "Visit us at our headquarters"
     },
     {
@@ -198,7 +198,7 @@ export default function ContactScreen() {
       {/* Footer */}
       <View style={styles.footer}>
         <Text style={styles.footerText}>
-          © 2024 Festify. All rights reserved. Made with ❤️ for campus communities.
+          © 2024 Festify. All rights reserved. Made with ❤️ for VNR VJIET community.
         </Text>
     </View>
     </ScrollView>

@@ -7,7 +7,7 @@ const { width } = Dimensions.get('window');
 export default function TeamScreen() {
   const teamMembers = [
     {
-      name: "Alex Chen",
+      name: "Saipradhamkanth",
       role: "Lead Developer",
       funFact: "Frontend Wizard who turns coffee into code",
       avatar: "👨‍💻",
@@ -16,7 +16,7 @@ export default function TeamScreen() {
       description: "Passionate about creating seamless user experiences and building scalable mobile applications."
     },
     {
-      name: "Sarah Johnson",
+      name: "Rithika",
       role: "Product Designer",
       funFact: "Design enthusiast who believes in user-centered solutions",
       avatar: "👩‍🎨",
@@ -25,7 +25,7 @@ export default function TeamScreen() {
       description: "Focused on understanding user needs and creating intuitive, accessible designs that solve real problems."
     },
     {
-      name: "Mike Rodriguez",
+      name: "Deekshitha",
       role: "Backend Architect",
       funFact: "Database whisperer and API optimization guru",
       avatar: "👨‍🔧",
@@ -91,7 +91,7 @@ export default function TeamScreen() {
       <View style={styles.hero}>
         <Text style={styles.heroTitle}>Meet the Festify Team</Text>
         <Text style={styles.heroSubtitle}>
-          Passionate developers and designers working to revolutionize campus event management.
+          Passionate developers and designers from VNR Vignana Jyothi Institute of Engineering & Technology working to revolutionize campus event management.
         </Text>
       </View>
 
@@ -154,18 +154,18 @@ export default function TeamScreen() {
       <View style={styles.storySection}>
         <Text style={styles.storyTitle}>Our Story</Text>
         <Text style={styles.storyText}>
-          The Festify team came together with a shared vision: to solve the chaos of campus event management. 
+          As students of VNR Vignana Jyothi Institute of Engineering & Technology, we came together with a shared vision: to solve the chaos of campus event management. 
           We've experienced firsthand the frustration of missing events, losing paper passes, and struggling 
           to stay updated with campus activities.
         </Text>
         <Text style={styles.storyText}>
-          Through countless hours of research, design thinking, and user interviews, we've built Festify to be 
-          the solution we wished we had as students. Every feature is designed with real user needs in mind, 
-          from the instant QR pass generation to the comprehensive analytics dashboard.
+          Through countless hours of research, design thinking, and user interviews, we've built Festify as a prototype 
+          to be the solution we wished we had as students. Every feature is designed with real user needs in mind, 
+          from the instant QR pass generation to the comprehensive event management system.
         </Text>
         <Text style={styles.storyText}>
           We're not just building an app – we're creating a movement towards more connected, engaged, and 
-          sustainable campus communities.
+          sustainable campus communities at VNR Vignana Jyothi Institute of Engineering & Technology.
         </Text>
       </View>
 
@@ -204,15 +204,15 @@ export default function TeamScreen() {
         <View style={styles.contactInfo}>
           <View style={styles.contactItem}>
             <MaterialCommunityIcons name="email" size={20} color={COLORS.primary} />
-            <Text style={styles.contactText}>hello@festify.app</Text>
-          </View>
-          <View style={styles.contactItem}>
-            <MaterialCommunityIcons name="phone" size={20} color={COLORS.primary} />
-            <Text style={styles.contactText}>+1 (555) 123-4567</Text>
+            <Text style={styles.contactText}>festify@vnrvjiet.in</Text>
           </View>
           <View style={styles.contactItem}>
             <MaterialCommunityIcons name="map-marker" size={20} color={COLORS.primary} />
-            <Text style={styles.contactText}>San Francisco, CA</Text>
+            <Text style={styles.contactText}>VNR Vignana Jyothi Institute of Engineering & Technology</Text>
+          </View>
+          <View style={styles.contactItem}>
+            <MaterialCommunityIcons name="map-marker" size={20} color={COLORS.primary} />
+            <Text style={styles.contactText}>Hyderabad, Telangana</Text>
           </View>
         </View>
       </View>
