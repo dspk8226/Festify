@@ -1,58 +1,55 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View, ActivityIndicator } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { BORDER_RADIUS, COLORS, SHADOWS, SPACING } from "../../src/theme/theme";
+import { useAuth } from "@/hooks/useAuth";
+import eventService from "@/services/eventService";
+import { Event } from "@/types/event";
+import { QRPass } from "@/types/event";
 
 export default function QRPassScreen() {
   const router = useRouter();
   const { eventId } = useLocalSearchParams();
-  const [passData, setPassData] = useState(null);
-
-  // Sample pass data (in a real app, this would come from an API)
-  const generatePassData = (eventId: string) => {
-    const eventData = {
-      "1": {
-        id: 1,
-        title: "Tech Innovation Summit",
-        date: "2024-02-15",
-        time: "10:00 AM - 4:00 PM",
-        venue: "Main Auditorium",
-        category: "Technology",
-      },
-      "2": {
-        id: 2,
-        title: "Cultural Festival 2024",
-        date: "2024-02-20",
-        time: "2:00 PM - 8:00 PM",
-        venue: "Central Plaza",
-        category: "Cultural",
-      },
-    };
-
-    const event = eventData[eventId as keyof typeof eventData];
-    if (!event) return null;
-
-    return {
-      eventId: event.id,
-      eventTitle: event.title,
-      eventDate: event.date,
-      eventTime: event.time,
-      venue: event.venue,
-      category: event.category,
-      passId: `PASS-${eventId}-${Date.now()}`,
-      studentName: "John Doe", // In real app, get from user profile
-      studentId: "STU-2024-001",
-      generatedAt: new Date().toISOString(),
-      validUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // Valid for 7 days
-    };
-  };
+  const { user } = useAuth();
+  const [event, setEvent] = useState<Event | null>(null);
+  const [passData, setPassData] = useState<QRPass | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const data = generatePassData(eventId as string);
-    setPassData(data);
+    loadEventAndGeneratePass();
   }, [eventId]);
+
+  const loadEventAndGeneratePass = async () => {
+    try {
+      setIsLoading(true);
+      const eventData = await eventService.getEvent(eventId as string);
+      setEvent(eventData);
+
+      // Generate pass data
+      const pass: QRPass = {
+        passId: `PASS-${eventData.id}-${Date.now()}`,
+        eventId: eventData.id.toString(),
+        userId: user?.id || "",
+        studentId: user?.studentId || "",
+        studentName: user?.name || "User",
+        eventTitle: eventData.title,
+        eventDate: eventData.date,
+        eventTime: eventData.time,
+        venue: eventData.venue,
+        category: eventData.category,
+        generatedAt: new Date().toISOString(),
+        validUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // Valid for 7 days
+      };
+      setPassData(pass);
+    } catch (error: any) {
+      Alert.alert("Error", error.message || "Failed to load event");
+      router.back();
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -63,19 +60,11 @@ export default function QRPassScreen() {
     });
   };
 
-  const formatTime = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleTimeString('en-US', { 
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
-    });
-  };
-
   const handleShare = async () => {
+    if (!passData) return;
     try {
       await Share.share({
-        message: `Check out my QR pass for ${passData?.eventTitle}!`,
+        message: `Check out my QR pass for ${passData.eventTitle}!`,
         title: "Festify QR Pass",
       });
     } catch (error) {
@@ -99,13 +88,11 @@ export default function QRPassScreen() {
     );
   };
 
-  if (!passData) {
+  if (isLoading || !passData || !event) {
     return (
-      <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>Pass not found</Text>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-          <Text style={styles.backButtonText}>Go Back</Text>
-        </TouchableOpacity>
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+        <Text style={styles.loadingText}>Generating QR pass...</Text>
       </View>
     );
   }
@@ -113,6 +100,7 @@ export default function QRPassScreen() {
   const qrData = JSON.stringify({
     passId: passData.passId,
     eventId: passData.eventId,
+    userId: passData.userId,
     studentId: passData.studentId,
     generatedAt: passData.generatedAt,
   });
@@ -139,7 +127,7 @@ export default function QRPassScreen() {
         </View>
 
         {/* QR Code */}
-      <View style={styles.qrContainer}>
+        <View style={styles.qrContainer}>
           <QRCode
             value={qrData}
             size={200}
@@ -166,10 +154,12 @@ export default function QRPassScreen() {
             <MaterialCommunityIcons name="account" size={20} color={COLORS.primary} />
             <Text style={styles.detailText}>{passData.studentName}</Text>
           </View>
-          <View style={styles.detailRow}>
-            <MaterialCommunityIcons name="card-account-details" size={20} color={COLORS.primary} />
-            <Text style={styles.detailText}>{passData.studentId}</Text>
-          </View>
+          {passData.studentId && (
+            <View style={styles.detailRow}>
+              <MaterialCommunityIcons name="card-account-details" size={20} color={COLORS.primary} />
+              <Text style={styles.detailText}>{passData.studentId}</Text>
+            </View>
+          )}
         </View>
 
         {/* Pass ID */}
@@ -244,7 +234,7 @@ export default function QRPassScreen() {
         <Text style={styles.footerSubtext}>
           Keep this pass safe and don't share it with others
         </Text>
-    </View>
+      </View>
     </ScrollView>
   );
 }
@@ -254,27 +244,17 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  errorContainer: {
+  loadingContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: COLORS.background,
     padding: SPACING.lg,
   },
-  errorText: {
-    fontSize: 18,
-    color: COLORS.error,
-    marginBottom: SPACING.lg,
-  },
-  backButton: {
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    borderRadius: BORDER_RADIUS.md,
-  },
-  backButtonText: {
-    color: "#fff",
-    fontWeight: "bold",
+  loadingText: {
+    marginTop: SPACING.md,
+    fontSize: 16,
+    color: COLORS.textSecondary,
   },
   header: {
     backgroundColor: COLORS.primary,
@@ -436,6 +416,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.md,
     backgroundColor: COLORS.primary,
     ...SHADOWS.sm,
+    gap: SPACING.sm,
   },
   secondaryButton: {
     backgroundColor: COLORS.card,
@@ -446,7 +427,6 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     fontWeight: "bold",
-    marginLeft: SPACING.sm,
   },
   secondaryButtonText: {
     color: COLORS.primary,

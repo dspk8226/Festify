@@ -1,7 +1,9 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View, Alert } from 'react-native';
 import { BORDER_RADIUS, COLORS, SHADOWS, SPACING } from '../src/theme/theme';
+import { useAuth } from '@/hooks/useAuth';
+import { useRouter } from 'expo-router';
 
 interface DrawerItem {
   name: string;
@@ -21,6 +23,12 @@ const menuItems: DrawerItem[] = [
     icon: 'home',
     label: 'Home',
     description: 'Welcome to Festify'
+  },
+  {
+    name: 'dashboard',
+    icon: 'view-dashboard',
+    label: 'Dashboard',
+    description: 'My events and passes'
   },
   {
     name: 'events/index',
@@ -62,9 +70,29 @@ const menuItems: DrawerItem[] = [
 
 export default function CustomDrawer({ navigation, state }: CustomDrawerProps) {
   const currentRoute = state.routes[state.index].name;
+  const { user, logout } = useAuth();
+  const router = useRouter();
 
   const handleNavigation = (routeName: string) => {
     navigation.navigate(routeName);
+  };
+
+  const handleLogout = () => {
+    Alert.alert(
+      "Logout",
+      "Are you sure you want to logout?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Logout",
+          style: "destructive",
+          onPress: async () => {
+            await logout();
+            router.replace("/(auth)/login");
+          },
+        },
+      ]
+    );
   };
 
   return (
@@ -110,6 +138,25 @@ export default function CustomDrawer({ navigation, state }: CustomDrawerProps) {
           );
         })}
       </ScrollView>
+
+      {/* User Info & Logout */}
+      <View style={styles.userSection}>
+        {user && (
+          <View style={styles.userInfo}>
+            <View style={styles.userAvatar}>
+              <Text style={styles.userAvatarText}>{user.name.charAt(0).toUpperCase()}</Text>
+            </View>
+            <View style={styles.userDetails}>
+              <Text style={styles.userName}>{user.name}</Text>
+              <Text style={styles.userEmail}>{user.email}</Text>
+            </View>
+          </View>
+        )}
+        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+          <MaterialCommunityIcons name="logout" size={20} color={COLORS.error} />
+          <Text style={styles.logoutButtonText}>Logout</Text>
+        </TouchableOpacity>
+      </View>
 
       {/* Footer */}
       <View style={styles.footer}>
@@ -199,10 +246,60 @@ const styles = StyleSheet.create({
   activeMenuDescription: {
     color: '#E5E7EB',
   },
-  footer: {
-    padding: SPACING.lg,
+  userSection: {
+    padding: SPACING.md,
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  userInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: SPACING.md,
+  },
+  userAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: SPACING.md,
+  },
+  userAvatarText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  userDetails: {
+    flex: 1,
+  },
+  userName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: SPACING.xs,
+  },
+  userEmail: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+  },
+  logoutButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: SPACING.md,
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: COLORS.backgroundSecondary,
+  },
+  logoutButtonText: {
+    marginLeft: SPACING.sm,
+    fontSize: 16,
+    color: COLORS.error,
+    fontWeight: '600',
+  },
+  footer: {
+    padding: SPACING.lg,
     alignItems: 'center',
   },
   footerText: {

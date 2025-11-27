@@ -48,8 +48,8 @@ export default function HomeScreen() {
           <TouchableOpacity style={styles.btnPrimary} onPress={() => router.push("/events")}>
             <Text style={styles.btnText}>Explore Events</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.btnSecondary}>
-            <Text style={styles.btnTextSecondary}>Get Early Access</Text>
+          <TouchableOpacity style={styles.btnSecondary} onPress={() => router.push("/dashboard")}>
+            <Text style={styles.btnTextSecondary}>My Dashboard</Text>
           </TouchableOpacity>
         </View>
       </View>

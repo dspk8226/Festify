@@ -1,73 +1,39 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useState, useEffect } from "react";
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View, ActivityIndicator } from "react-native";
 import { BORDER_RADIUS, COLORS, SHADOWS, SPACING } from "../../src/theme/theme";
+import eventService from "@/services/eventService";
+import { Event } from "@/types/event";
+import { useAuth } from "@/hooks/useAuth";
+import { useMyRegistrations } from "@/hooks/useEvents";
 
 export default function EventDetailsScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
-  const [isRegistered, setIsRegistered] = useState(false);
+  const { user } = useAuth();
+  const { isRegisteredForEvent, refetch: refetchRegistrations } = useMyRegistrations();
+  const [event, setEvent] = useState<Event | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRegistering, setIsRegistering] = useState(false);
 
-  // Sample event data (in a real app, this would come from an API)
-  const eventData = {
-    1: {
-      id: 1,
-      title: "Tech Innovation Summit",
-      category: "Technology",
-      date: "2024-02-15",
-      time: "10:00 AM - 4:00 PM",
-      venue: "Main Auditorium",
-      address: "123 University Ave, Campus",
-      description: "Join us for a day of cutting-edge technology discussions, networking opportunities, and hands-on workshops. This summit brings together industry leaders, researchers, and students to explore the latest trends in technology.",
-      longDescription: "The Tech Innovation Summit is our flagship event that showcases the latest advancements in technology. Featuring keynote speakers from leading tech companies, interactive workshops, and networking sessions, this event is perfect for students interested in technology careers.",
-      speakers: [
-        { name: "Dr. Sarah Chen", title: "CTO, TechCorp", image: "👩‍💼" },
-        { name: "Alex Rodriguez", title: "Senior Engineer, Google", image: "👨‍💻" },
-        { name: "Maria Garcia", title: "Product Manager, Microsoft", image: "👩‍💼" },
-      ],
-      requirements: ["Student ID", "Laptop (optional)", "Notebook"],
-      maxCapacity: 200,
-      currentAttendees: 150,
-      price: "Free",
-      organizer: "Computer Science Department",
-      contact: "techsummit@university.edu",
-    },
-    2: {
-      id: 2,
-      title: "Cultural Festival 2024",
-      category: "Cultural",
-      date: "2024-02-20",
-      time: "2:00 PM - 8:00 PM",
-      venue: "Central Plaza",
-      address: "Central Plaza, University Campus",
-      description: "Experience diverse cultures through food, music, performances, and interactive activities. This festival celebrates the rich diversity of our campus community.",
-      longDescription: "The Cultural Festival is a vibrant celebration of diversity and inclusion. Students from different cultural backgrounds come together to share their traditions, food, music, and art. This event promotes cultural understanding and community building.",
-      speakers: [
-        { name: "Cultural Club President", title: "Event Organizer", image: "🎭" },
-        { name: "International Students", title: "Cultural Representatives", image: "🌍" },
-      ],
-      requirements: ["Comfortable clothing", "Appetite for great food"],
-      maxCapacity: 500,
-      currentAttendees: 320,
-      price: "Free",
-      organizer: "Cultural Affairs Office",
-      contact: "cultural@university.edu",
-    },
+  const isRegistered = event ? isRegisteredForEvent(event.id.toString()) : false;
+
+  useEffect(() => {
+    loadEvent();
+  }, [id]);
+
+  const loadEvent = async () => {
+    try {
+      setIsLoading(true);
+      const eventData = await eventService.getEvent(id as string);
+      setEvent(eventData);
+    } catch (error: any) {
+      Alert.alert("Error", error.message || "Failed to load event details");
+    } finally {
+      setIsLoading(false);
+    }
   };
-
-  const event = eventData[id as keyof typeof eventData];
-
-  if (!event) {
-    return (
-      <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>Event not found</Text>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-          <Text style={styles.backButtonText}>Go Back</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -79,7 +45,9 @@ export default function EventDetailsScreen() {
     });
   };
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
+    if (!event) return;
+    
     if (isRegistered) {
       Alert.alert("Already Registered", "You are already registered for this event.");
       return;
@@ -97,21 +65,31 @@ export default function EventDetailsScreen() {
         { text: "Cancel", style: "cancel" },
         { 
           text: "Register", 
-          onPress: () => {
-            setIsRegistered(true);
-            Alert.alert(
-              "Success!", 
-              "You have been registered for this event. Redirecting to your QR pass...",
-              [
-                {
-                  text: "OK",
-                  onPress: () => {
-                    // Automatically navigate to QR pass
-                    router.push(`/events/qrpass?eventId=${event.id}`);
+          onPress: async () => {
+            try {
+              setIsRegistering(true);
+              await eventService.registerForEvent(event.id.toString());
+              // Reload event to get updated attendee count
+              await loadEvent();
+              // Refresh registrations to update the registered status
+              await refetchRegistrations();
+              Alert.alert(
+                "Success!", 
+                "You have been registered for this event. Redirecting to your QR pass...",
+                [
+                  {
+                    text: "OK",
+                    onPress: () => {
+                      router.push(`/events/qrpass?eventId=${event.id}` as any);
+                    }
                   }
-                }
-              ]
-            );
+                ]
+              );
+            } catch (error: any) {
+              Alert.alert("Registration Failed", error.message || "Could not register for event");
+            } finally {
+              setIsRegistering(false);
+            }
           }
         }
       ]
@@ -119,18 +97,53 @@ export default function EventDetailsScreen() {
   };
 
   const handleGenerateQR = () => {
+    if (!event) return;
     if (!isRegistered) {
       Alert.alert("Not Registered", "Please register for the event first to generate your QR pass.");
       return;
     }
-    router.push(`/events/qrpass?eventId=${event.id}`);
+    router.push(`/events/qrpass?eventId=${event.id}` as any);
   };
 
   const getRegistrationStatus = () => {
+    if (!event) return { text: "Loading...", color: COLORS.textSecondary };
     if (isRegistered) return { text: "Registered", color: COLORS.success };
     if (event.currentAttendees >= event.maxCapacity) return { text: "Full", color: COLORS.error };
     return { text: "Available", color: COLORS.info };
   };
+
+  const getCategoryEmoji = (category: string) => {
+    switch (category) {
+      case "Technology": return "💻";
+      case "Cultural": return "🎭";
+      case "Career": return "💼";
+      case "Sports": return "⚽";
+      case "Arts": return "🎨";
+      default: return "🎉";
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+        <Text style={styles.loadingText}>Loading event details...</Text>
+      </View>
+    );
+  }
+
+  if (!event) {
+    return (
+      <View style={styles.errorContainer}>
+        <MaterialCommunityIcons name="alert-circle" size={64} color={COLORS.error} />
+        <Text style={styles.errorText}>Event not found</Text>
+        <Text style={styles.errorSubtext}>The event you're looking for doesn't exist or has been removed.</Text>
+        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+          <Text style={styles.backButtonText}>Go Back</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   const status = getRegistrationStatus();
 
@@ -139,10 +152,7 @@ export default function EventDetailsScreen() {
       {/* Event Header */}
       <View style={styles.header}>
         <View style={styles.eventImage}>
-          <Text style={styles.eventEmoji}>
-            {event.category === "Technology" ? "💻" : 
-             event.category === "Cultural" ? "🎭" : "🎉"}
-          </Text>
+          <Text style={styles.eventEmoji}>{getCategoryEmoji(event.category)}</Text>
         </View>
         <Text style={styles.eventTitle}>{event.title}</Text>
         <Text style={styles.eventCategory}>{event.category}</Text>
@@ -165,30 +175,32 @@ export default function EventDetailsScreen() {
           <MaterialCommunityIcons name="map-marker" size={20} color={COLORS.primary} />
           <Text style={styles.detailText}>{event.venue}</Text>
         </View>
-        <View style={styles.detailRow}>
-          <MaterialCommunityIcons name="map-marker-radius" size={20} color={COLORS.primary} />
-          <Text style={styles.detailText}>{event.address}</Text>
-        </View>
+        {event.address && (
+          <View style={styles.detailRow}>
+            <MaterialCommunityIcons name="map-marker-radius" size={20} color={COLORS.primary} />
+            <Text style={styles.detailText}>{event.address}</Text>
+          </View>
+        )}
         <View style={styles.detailRow}>
           <MaterialCommunityIcons name="currency-usd" size={20} color={COLORS.primary} />
-          <Text style={styles.detailText}>{event.price}</Text>
+          <Text style={styles.detailText}>{event.price || "Free"}</Text>
         </View>
       </View>
 
       {/* Description */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>About This Event</Text>
-        <Text style={styles.description}>{event.longDescription}</Text>
+        <Text style={styles.description}>{event.longDescription || event.description}</Text>
       </View>
 
       {/* Speakers */}
-      {event.speakers && (
+      {event.speakers && event.speakers.length > 0 && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Speakers</Text>
           <View style={styles.speakersList}>
             {event.speakers.map((speaker, index) => (
               <View key={index} style={styles.speakerCard}>
-                <Text style={styles.speakerEmoji}>{speaker.image}</Text>
+                <Text style={styles.speakerEmoji}>{speaker.image || "👤"}</Text>
                 <View style={styles.speakerInfo}>
                   <Text style={styles.speakerName}>{speaker.name}</Text>
                   <Text style={styles.speakerTitle}>{speaker.title}</Text>
@@ -200,17 +212,19 @@ export default function EventDetailsScreen() {
       )}
 
       {/* Requirements */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>What to Bring</Text>
-        <View style={styles.requirementsList}>
-          {event.requirements.map((requirement, index) => (
-            <View key={index} style={styles.requirementItem}>
-              <MaterialCommunityIcons name="check" size={16} color={COLORS.success} />
-              <Text style={styles.requirementText}>{requirement}</Text>
-            </View>
-          ))}
+      {event.requirements && event.requirements.length > 0 && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>What to Bring</Text>
+          <View style={styles.requirementsList}>
+            {event.requirements.map((requirement, index) => (
+              <View key={index} style={styles.requirementItem}>
+                <MaterialCommunityIcons name="check" size={16} color={COLORS.success} />
+                <Text style={styles.requirementText}>{requirement}</Text>
+              </View>
+            ))}
+          </View>
         </View>
-      </View>
+      )}
 
       {/* Attendance Info */}
       <View style={styles.section}>
@@ -234,7 +248,7 @@ export default function EventDetailsScreen() {
             <View 
               style={[
                 styles.progressFill, 
-                { width: `${(event.currentAttendees / event.maxCapacity) * 100}%` }
+                { width: `${Math.min((event.currentAttendees / event.maxCapacity) * 100, 100)}%` }
               ]} 
             />
           </View>
@@ -247,8 +261,10 @@ export default function EventDetailsScreen() {
         <View style={styles.organizerCard}>
           <MaterialCommunityIcons name="account-group" size={24} color={COLORS.primary} />
           <View style={styles.organizerInfo}>
-            <Text style={styles.organizerName}>{event.organizer}</Text>
-            <Text style={styles.organizerContact}>{event.contact}</Text>
+            <Text style={styles.organizerName}>{event.organizerName}</Text>
+            {event.organizerContact && (
+              <Text style={styles.organizerContact}>{event.organizerContact}</Text>
+            )}
           </View>
         </View>
       </View>
@@ -256,14 +272,24 @@ export default function EventDetailsScreen() {
       {/* Action Buttons */}
       <View style={styles.actionSection}>
         <TouchableOpacity 
-          style={[styles.actionButton, styles.registerButton]} 
+          style={[
+            styles.actionButton, 
+            styles.registerButton,
+            (event.currentAttendees >= event.maxCapacity || isRegistered) && styles.actionButtonDisabled
+          ]} 
           onPress={handleRegister}
-          disabled={event.currentAttendees >= event.maxCapacity}
+          disabled={event.currentAttendees >= event.maxCapacity || isRegistered || isRegistering}
         >
-          <MaterialCommunityIcons name="account-plus" size={20} color="#fff" />
-          <Text style={styles.actionButtonText}>
-            {isRegistered ? "Registered" : "Register for Event"}
-          </Text>
+          {isRegistering ? (
+            <ActivityIndicator color="#fff" size="small" />
+          ) : (
+            <>
+              <MaterialCommunityIcons name={isRegistered ? "check-circle" : "account-plus"} size={20} color="#fff" />
+              <Text style={styles.actionButtonText}>
+                {isRegistered ? "Registered" : "Register for Event"}
+              </Text>
+            </>
+          )}
         </TouchableOpacity>
 
         {isRegistered && (
@@ -272,7 +298,7 @@ export default function EventDetailsScreen() {
             onPress={handleGenerateQR}
           >
             <MaterialCommunityIcons name="qrcode" size={20} color="#fff" />
-            <Text style={styles.actionButtonText}>Generate QR Pass</Text>
+            <Text style={styles.actionButtonText}>View QR Pass</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -285,6 +311,18 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: COLORS.background,
+    padding: SPACING.lg,
+  },
+  loadingText: {
+    marginTop: SPACING.md,
+    fontSize: 16,
+    color: COLORS.textSecondary,
+  },
   errorContainer: {
     flex: 1,
     justifyContent: "center",
@@ -293,8 +331,16 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
   },
   errorText: {
-    fontSize: 18,
+    fontSize: 20,
+    fontWeight: "bold",
     color: COLORS.error,
+    marginTop: SPACING.md,
+    marginBottom: SPACING.sm,
+  },
+  errorSubtext: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    textAlign: "center",
     marginBottom: SPACING.lg,
   },
   backButton: {
@@ -306,6 +352,7 @@ const styles = StyleSheet.create({
   backButtonText: {
     color: "#fff",
     fontWeight: "bold",
+    fontSize: 16,
   },
   header: {
     backgroundColor: COLORS.primary,
@@ -476,10 +523,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: SPACING.md,
     borderRadius: BORDER_RADIUS.md,
+    gap: SPACING.sm,
     ...SHADOWS.md,
   },
   registerButton: {
     backgroundColor: COLORS.primary,
+  },
+  actionButtonDisabled: {
+    opacity: 0.6,
   },
   qrButton: {
     backgroundColor: COLORS.accent,
@@ -488,6 +539,5 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     fontWeight: "bold",
-    marginLeft: SPACING.sm,
   },
 });
