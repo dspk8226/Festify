@@ -169,4 +169,7 @@ Festify transforms campus event management by:
 
 ---
 
+env:
+EXPO_PUBLIC_API_URL=http://192.168.29.45:4000/api
+
 **Made with ❤️ for the VNR Vignana Jyothi Institute of Engineering & Technology community**
