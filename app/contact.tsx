@@ -184,17 +184,6 @@ export default function ContactScreen() {
         </View>
       </View>
 
-      {/* CTA Section */}
-      <View style={styles.ctaSection}>
-        <Text style={styles.ctaTitle}>Ready to Transform Your Campus?</Text>
-        <Text style={styles.ctaSubtitle}>
-          Join hundreds of colleges already using Festify to revolutionize their event management.
-        </Text>
-        <TouchableOpacity style={styles.ctaButton}>
-          <Text style={styles.ctaButtonText}>Request a Demo</Text>
-      </TouchableOpacity>
-      </View>
-
       {/* Footer */}
       <View style={styles.footer}>
         <Text style={styles.footerText}>
@@ -353,41 +342,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.textSecondary,
     lineHeight: 20,
-  },
-  ctaSection: {
-    backgroundColor: COLORS.accent,
-    margin: SPACING.md,
-    padding: SPACING.lg,
-    borderRadius: BORDER_RADIUS.lg,
-    alignItems: "center",
-    ...SHADOWS.lg,
-  },
-  ctaTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#fff",
-    marginBottom: SPACING.sm,
-    textAlign: "center",
-  },
-  ctaSubtitle: {
-    fontSize: 16,
-    color: "#fff",
-    textAlign: "center",
-    marginBottom: SPACING.lg,
-    opacity: 0.9,
-    lineHeight: 24,
-  },
-  ctaButton: {
-    backgroundColor: "#fff",
-    paddingHorizontal: SPACING.xl,
-    paddingVertical: SPACING.md,
-    borderRadius: BORDER_RADIUS.md,
-    ...SHADOWS.sm,
-  },
-  ctaButtonText: {
-    color: COLORS.accent,
-    fontSize: 16,
-    fontWeight: "bold",
   },
   footer: {
     backgroundColor: COLORS.primary,

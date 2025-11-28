@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import { useState, useEffect, useMemo } from "react";
+import { useRouter, useFocusEffect } from "expo-router";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { Dimensions, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, RefreshControl, Alert } from "react-native";
 import { BORDER_RADIUS, COLORS, SHADOWS, SPACING } from "../../src/theme/theme";
 import eventService from "@/services/eventService";
@@ -44,6 +44,13 @@ export default function EventsScreen() {
   useEffect(() => {
     loadEvents();
   }, []);
+
+  // Refresh events when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      loadEvents();
+    }, [])
+  );
 
   useEffect(() => {
     applyFilters();

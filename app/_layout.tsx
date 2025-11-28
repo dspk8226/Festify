@@ -89,6 +89,12 @@ function LayoutContent() {
         }} 
       />
       <Drawer.Screen 
+        name="organizer" 
+        options={{ 
+          drawerItemStyle: { display: "none" },
+        }} 
+      />
+      <Drawer.Screen 
         name="about" 
         options={{ 
           title: "About",
@@ -98,6 +104,7 @@ function LayoutContent() {
       <Drawer.Screen 
         name="flow" 
         options={{ 
+          drawerItemStyle: { display: "none" },
           title: "How It Works",
           headerTitle: "How Festify Works",
         }} 
@@ -105,6 +112,7 @@ function LayoutContent() {
       <Drawer.Screen 
         name="features" 
         options={{ 
+          drawerItemStyle: { display: "none" },
           title: "Features",
           headerTitle: "Festify Features",
         }} 

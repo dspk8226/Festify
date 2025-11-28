@@ -1,0 +1,60 @@
+{
+  "users": [
+    {
+      "id": "user_1764295751662",
+      "email": "23071A3219@vnrvjiet.in",
+      "name": "Rithika",
+      "role": "admin",
+      "password": "7c55609dc7cfbfc0552e9c0675a6abdf:a94ccf88ae5072a76f9172921ea656b976961933ef7f168b1addb926aef0315182551de7f09dbf9d15a80a2a62a2bb0651bb86b5394e332ae82e62fc6e0cfc52",
+      "studentId": "23071A3219",
+      "department": null,
+      "year": null,
+      "createdAt": "2025-11-28T02:09:11.662Z"
+    },
+    {
+      "id": "user_1764301590678",
+      "email": "23071a3218@vnrvjiet.in",
+      "name": "Pradham",
+      "role": "student",
+      "password": "ecf108c28f936c18174885510270d59c:65a0519377e6885f3345e05aaf14153c0aced38b825bea89addef3845a8b67e6fe9ba49c31f7292b1507bc319369e9883340dfc825b93671a6df272727ac4e08",
+      "studentId": null,
+      "department": null,
+      "year": null,
+      "createdAt": "2025-11-28T03:46:30.678Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "event_1764306181779",
+      "title": "Convergence",
+      "description": "Testing",
+      "category": "Technology",
+      "date": "2025-11-29",
+      "time": "10:00 AM",
+      "endTime": "10:00 AM",
+      "venue": "Ks audit",
+      "address": null,
+      "organizerId": "user_1764295751662",
+      "organizerName": "Rithika",
+      "organizerContact": null,
+      "maxCapacity": 100,
+      "currentAttendees": 1,
+      "price": "Free",
+      "requirements": [],
+      "speakers": [],
+      "createdAt": "2025-11-28T05:03:01.779Z",
+      "updatedAt": "2025-11-28T05:03:01.780Z",
+      "status": "upcoming"
+    }
+  ],
+  "registrations": [
+    {
+      "id": "reg_1764306216294",
+      "eventId": "event_1764306181779",
+      "userId": "user_1764301590678",
+      "registeredAt": "2025-11-28T05:03:36.294Z",
+      "checkedIn": true,
+      "checkedInAt": "2025-11-28T05:03:44.093Z"
+    }
+  ]
+}

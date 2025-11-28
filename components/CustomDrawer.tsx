@@ -17,56 +17,72 @@ interface CustomDrawerProps {
   state: any;
 }
 
-const menuItems: DrawerItem[] = [
-  {
-    name: 'index',
-    icon: 'home',
-    label: 'Home',
-    description: 'Welcome to Festify'
-  },
-  {
-    name: 'dashboard',
-    icon: 'view-dashboard',
-    label: 'Dashboard',
-    description: 'My events and passes'
-  },
-  {
-    name: 'events/index',
-    icon: 'calendar',
-    label: 'Events',
-    description: 'Browse campus events'
-  },
-  {
-    name: 'about',
-    icon: 'information',
-    label: 'About',
-    description: 'Learn about Festify'
-  },
-  {
-    name: 'flow',
-    icon: 'arrow-right-circle',
-    label: 'How It Works',
-    description: 'See the process flow'
-  },
-  {
-    name: 'features',
-    icon: 'star',
-    label: 'Features',
-    description: 'App capabilities'
-  },
-  {
-    name: 'team',
-    icon: 'account-group',
-    label: 'Team',
-    description: 'Meet our team'
-  },
-  {
-    name: 'contact',
-    icon: 'email',
-    label: 'Contact',
-    description: 'Get in touch'
+const getMenuItems = (userRole?: string): DrawerItem[] => {
+  const baseItems: DrawerItem[] = [
+    {
+      name: 'index',
+      icon: 'home',
+      label: 'Home',
+      description: 'Welcome to Festify'
+    },
+    {
+      name: 'events/index',
+      icon: 'calendar',
+      label: 'Events',
+      description: 'Browse campus events'
+    },
+    {
+      name: 'about',
+      icon: 'information',
+      label: 'About',
+      description: 'Learn about Festify'
+    },
+    {
+      name: 'team',
+      icon: 'account-group',
+      label: 'Team',
+      description: 'Meet our team'
+    },
+    {
+      name: 'contact',
+      icon: 'email',
+      label: 'Contact',
+      description: 'Get in touch'
+    },
+    {
+      name: 'analytics',
+      icon: 'chart-line',
+      label: 'Analytics',
+      description: 'View statistics'
+    }
+  ];
+
+  // Add role-specific items
+  if (userRole === 'organizer' || userRole === 'admin') {
+    return [
+      ...baseItems.slice(0, 1), // Home
+      {
+        name: 'organizer/dashboard',
+        icon: 'view-dashboard',
+        label: 'Organizer Dashboard',
+        description: 'Manage your events'
+      },
+      ...baseItems.slice(1), // Rest of base items
+    ];
+  } else {
+    // Student items
+    return [
+      ...baseItems.slice(0, 1), // Home
+      {
+        name: 'dashboard',
+        icon: 'view-dashboard',
+        label: 'Dashboard',
+        description: 'My events and passes'
+      },
+      ...baseItems.slice(1), // Rest of base items
+    ];
   }
-];
+};
 
 export default function CustomDrawer({ navigation, state }: CustomDrawerProps) {
   const currentRoute = state.routes[state.index].name;
@@ -74,7 +90,12 @@ export default function CustomDrawer({ navigation, state }: CustomDrawerProps) {
   const router = useRouter();
 
   const handleNavigation = (routeName: string) => {
-    navigation.navigate(routeName);
+    const href = routeName === 'index'
+      ? '/'
+      : routeName === 'events/index'
+        ? '/events'
+        : `/${routeName}`;
+    router.push(href as any);
   };
 
   const handleLogout = () => {
@@ -108,7 +129,7 @@ export default function CustomDrawer({ navigation, state }: CustomDrawerProps) {
 
       {/* Menu Items */}
       <ScrollView style={styles.menuContainer} showsVerticalScrollIndicator={false}>
-        {menuItems.map((item, index) => {
+        {getMenuItems(user?.role).map((item, index) => {
           const isActive = currentRoute === item.name || 
             (item.name === 'events/index' && currentRoute === 'events');
           return (

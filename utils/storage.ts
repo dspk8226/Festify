@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 // SecureStore keys (no @ symbol allowed)
 const AUTH_TOKEN_KEY = 'festify_auth_token';
@@ -12,6 +13,10 @@ const REGISTRATIONS_CACHE_KEY = '@festify_registrations_cache';
 export const secureStorage = {
   async setItem(key: string, value: string): Promise<void> {
     try {
+      if (Platform.OS === 'web') {
+        window.localStorage.setItem(key, value);
+        return;
+      }
       await SecureStore.setItemAsync(key, value);
     } catch (error) {
       console.error('Error saving to secure storage:', error);
@@ -21,6 +26,9 @@ export const secureStorage = {
 
   async getItem(key: string): Promise<string | null> {
     try {
+      if (Platform.OS === 'web') {
+        return window.localStorage.getItem(key);
+      }
       return await SecureStore.getItemAsync(key);
     } catch (error) {
       console.error('Error reading from secure storage:', error);
@@ -30,6 +38,10 @@ export const secureStorage = {
 
   async removeItem(key: string): Promise<void> {
     try {
+      if (Platform.OS === 'web') {
+        window.localStorage.removeItem(key);
+        return;
+      }
       await SecureStore.deleteItemAsync(key);
     } catch (error) {
       console.error('Error removing from secure storage:', error);

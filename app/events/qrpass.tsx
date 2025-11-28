@@ -102,6 +102,10 @@ export default function QRPassScreen() {
     eventId: passData.eventId,
     userId: passData.userId,
     studentId: passData.studentId,
+    studentName: passData.studentName,
+    eventTitle: passData.eventTitle,
+    eventDate: passData.eventDate,
+    validUntil: passData.validUntil,
     generatedAt: passData.generatedAt,
   });
 

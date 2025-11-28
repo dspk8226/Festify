@@ -1,6 +1,17 @@
 // API Configuration
-// For now, using mock/local storage. Replace with actual API URL when backend is ready
-export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';
+// Uses EXPO_PUBLIC_API_URL when provided; falls back to localhost.
+// On Android emulator, automatically swap localhost to 10.0.2.2 to avoid network errors.
+import { Platform } from 'react-native';
+
+const DEFAULT_BASE = 'http://localhost:4000/api';
+let resolvedBase = process.env.EXPO_PUBLIC_API_URL || DEFAULT_BASE;
+
+// Android emulator cannot reach host "localhost" on the PC; use 10.0.2.2
+if (Platform.OS === 'android' && resolvedBase.includes('localhost')) {
+  resolvedBase = resolvedBase.replace('localhost', '10.0.2.2');
+}
+
+export const API_BASE_URL = resolvedBase;
 
 export const API_ENDPOINTS = {
   // Auth
@@ -38,6 +49,7 @@ export const API_ENDPOINTS = {
     UNREGISTER: (eventId: string) => `/events/${eventId}/unregister`,
     MY_REGISTRATIONS: '/registrations/my',
     EVENT_REGISTRATIONS: (eventId: string) => `/events/${eventId}/registrations`,
+    CHECK_IN: (registrationId: string) => `/registrations/${registrationId}/check-in`,
   },
   
   // QR Passes

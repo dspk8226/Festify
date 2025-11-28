@@ -107,7 +107,8 @@ export const authService = {
 };
 
 // Use mock service for now (switch to real service when backend is ready)
-const USE_MOCK = true;
+// Set to false to use real API server (requires server to be running)
+const USE_MOCK = false;
 
 export default USE_MOCK ? mockAuthService : authService;
 

@@ -1,10 +1,10 @@
+import { useAuth } from "@/hooks/useAuth";
+import { BORDER_RADIUS, COLORS, SHADOWS, SPACING } from "@/src/theme/theme";
+import { registerSchema, type RegisterInput } from "@/utils/validation";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator } from "react-native";
-import { BORDER_RADIUS, COLORS, SHADOWS, SPACING } from "@/src/theme/theme";
-import { useAuth } from "@/hooks/useAuth";
-import { registerSchema, type RegisterInput } from "@/utils/validation";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -53,7 +53,25 @@ export default function RegisterScreen() {
       await register(formData);
       router.replace("/");
     } catch (error: any) {
-      Alert.alert("Registration Failed", error.message || "Could not create account");
+      const errorMessage = error.message || "Could not create account";
+      Alert.alert(
+        "Registration Failed", 
+        errorMessage,
+        errorMessage.includes("server") || errorMessage.includes("connect")
+          ? [
+              { text: "OK" },
+              { 
+                text: "Check Server", 
+                onPress: () => {
+                  Alert.alert(
+                    "Server Setup",
+                    "Make sure the server is running:\n\n1. Open a terminal\n2. Run: npm run server\n3. Check the server URL in constants/api.ts\n4. Try registering again"
+                  );
+                }
+              }
+            ]
+          : [{ text: "OK" }]
+      );
     } finally {
       setIsLoading(false);
     }
@@ -114,7 +132,43 @@ export default function RegisterScreen() {
               autoCapitalize="none"
             />
           </View>
-          {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
+      {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
+    </View>
+
+        {/* Account Type / Role Selection */}
+        <View style={styles.inputGroup}>
+          <Text style={styles.label}>Account Type</Text>
+          <View style={styles.roleChipsRow}>
+            {[
+              { label: "Student", value: "student" as const, icon: "school" },
+              { label: "Organizer", value: "organizer" as const, icon: "account-group" },
+              { label: "Admin", value: "admin" as const, icon: "shield-account" },
+            ].map((opt) => (
+              <TouchableOpacity
+                key={opt.value}
+                style={[
+                  styles.roleChip,
+                  formData.role === opt.value && styles.roleChipActive,
+                ]}
+                onPress={() => handleInputChange("role", opt.value)}
+              >
+                <MaterialCommunityIcons
+                  name={opt.icon as any}
+                  size={18}
+                  color={formData.role === opt.value ? "#fff" : COLORS.textSecondary}
+                  style={styles.roleChipIcon}
+                />
+                <Text
+                  style={[
+                    styles.roleChipText,
+                    formData.role === opt.value && styles.roleChipTextActive,
+                  ]}
+                >
+                  {opt.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
 
         <View style={styles.inputGroup}>
@@ -274,6 +328,36 @@ const styles = StyleSheet.create({
   loginButtonTextBold: {
     color: COLORS.primary,
     fontWeight: "bold",
+  },
+  roleChipsRow: {
+    flexDirection: "row",
+    gap: SPACING.sm,
+  },
+  roleChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: BORDER_RADIUS.md,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    ...SHADOWS.sm,
+  },
+  roleChipActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  roleChipIcon: {
+    marginRight: SPACING.xs,
+  },
+  roleChipText: {
+    fontSize: 14,
+    color: COLORS.text,
+    fontWeight: "600",
+  },
+  roleChipTextActive: {
+    color: "#fff",
   },
 });
 

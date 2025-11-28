@@ -4,8 +4,29 @@ import { Event, EventRegistration } from '@/types/event';
 import { handleApiError } from './api';
 import { cacheStorage, authStorage } from '@/utils/storage';
 
-// Mock events for development
-let mockEvents: Event[] = [
+// Mock events storage key
+const MOCK_EVENTS_KEY = '@festify_mock_events';
+
+// Load mock events from storage
+const loadMockEvents = async (): Promise<Event[]> => {
+  const storage = await import('@/utils/storage');
+  const data = await storage.storage.getItem(MOCK_EVENTS_KEY);
+  if (data) {
+    return JSON.parse(data);
+  }
+  // Return default events if no stored data and save them
+  await saveMockEvents(defaultMockEvents);
+  return defaultMockEvents;
+};
+
+// Save mock events to storage
+const saveMockEvents = async (events: Event[]): Promise<void> => {
+  const storage = await import('@/utils/storage');
+  await storage.storage.setItem(MOCK_EVENTS_KEY, JSON.stringify(events));
+};
+
+// Initialize mock events with default data
+const defaultMockEvents: Event[] = [
   {
     id: '1',
     title: 'Tech Innovation Summit',
@@ -53,6 +74,9 @@ let mockEvents: Event[] = [
   },
 ];
 
+// Initialize mock events - will be loaded on first access
+let mockEvents: Event[] = [];
+
 // Mock registrations
 const MOCK_REGISTRATIONS_KEY = '@festify_mock_registrations';
 
@@ -60,6 +84,10 @@ const loadMockRegistrations = async (): Promise<EventRegistration[]> => {
   const storage = await import('@/utils/storage');
   const data = await storage.storage.getItem(MOCK_REGISTRATIONS_KEY);
   return data ? JSON.parse(data) : [];
+};
+
+const getAllRegistrations = async (): Promise<EventRegistration[]> => {
+  return await loadMockRegistrations();
 };
 
 const saveMockRegistrations = async (registrations: EventRegistration[]): Promise<void> => {
@@ -71,12 +99,18 @@ const saveMockRegistrations = async (registrations: EventRegistration[]): Promis
 export const mockEventService = {
   async getEvents(): Promise<Event[]> {
     await new Promise(resolve => setTimeout(resolve, 300));
-    return [...mockEvents];
+    // Load from storage to get latest
+    const events = await loadMockEvents();
+    mockEvents = events;
+    return [...events];
   },
 
   async getEvent(id: string): Promise<Event> {
     await new Promise(resolve => setTimeout(resolve, 200));
-    const event = mockEvents.find(e => e.id === id);
+    // Load from storage to get latest
+    const events = await loadMockEvents();
+    mockEvents = events;
+    const event = events.find(e => e.id === id);
     if (!event) throw new Error('Event not found');
     return event;
   },
@@ -84,6 +118,9 @@ export const mockEventService = {
   async createEvent(eventData: Partial<Event>): Promise<Event> {
     await new Promise(resolve => setTimeout(resolve, 500));
     const user = await authStorage.getUser();
+    
+    // Load current events
+    const currentEvents = await loadMockEvents();
     
     const newEvent: Event = {
       id: `event_${Date.now()}`,
@@ -104,7 +141,11 @@ export const mockEventService = {
       ...eventData,
     };
     
-    mockEvents.push(newEvent);
+    // Add new event and save
+    const updatedEvents = [...currentEvents, newEvent];
+    await saveMockEvents(updatedEvents);
+    mockEvents = updatedEvents;
+    
     return newEvent;
   },
 
@@ -156,6 +197,61 @@ export const mockEventService = {
     
     const mockRegistrations = await loadMockRegistrations();
     return mockRegistrations.filter(r => r.userId === user.id);
+  },
+
+  async getEventRegistrations(eventId: string): Promise<EventRegistration[]> {
+    await new Promise(resolve => setTimeout(resolve, 200));
+    const mockRegistrations = await loadMockRegistrations();
+    return mockRegistrations.filter(r => r.eventId === eventId);
+  },
+
+  async checkInAttendee(registrationId: string): Promise<EventRegistration> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const mockRegistrations = await loadMockRegistrations();
+    const registration = mockRegistrations.find(r => r.id === registrationId);
+    
+    if (!registration) {
+      throw new Error('Registration not found');
+    }
+
+    if (registration.checkedIn) {
+      throw new Error('Already checked in');
+    }
+
+    registration.checkedIn = true;
+    registration.checkedInAt = new Date().toISOString();
+    
+    await saveMockRegistrations(mockRegistrations);
+    return registration;
+  },
+
+  async deleteEvent(eventId: string): Promise<void> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const user = await authStorage.getUser();
+    
+    // Load current events
+    const currentEvents = await loadMockEvents();
+    
+    // Find event
+    const event = currentEvents.find(e => e.id === eventId);
+    if (!event) {
+      throw new Error('Event not found');
+    }
+    
+    // Check if user is the organizer or admin
+    if (event.organizerId !== user?.id && user?.role !== 'admin') {
+      throw new Error('Unauthorized: Only the event organizer or admin can delete this event');
+    }
+    
+    // Remove event
+    const updatedEvents = currentEvents.filter(e => e.id !== eventId);
+    await saveMockEvents(updatedEvents);
+    mockEvents = updatedEvents;
+    
+    // Also remove related registrations
+    const mockRegistrations = await loadMockRegistrations();
+    const updatedRegistrations = mockRegistrations.filter(r => r.eventId !== eventId);
+    await saveMockRegistrations(updatedRegistrations);
   },
 };
 
@@ -213,10 +309,41 @@ export const eventService = {
       throw new Error(handleApiError(error));
     }
   },
+
+  async getEventRegistrations(eventId: string): Promise<EventRegistration[]> {
+    try {
+      const response = await apiClient.get<EventRegistration[]>(
+        API_ENDPOINTS.REGISTRATIONS.EVENT_REGISTRATIONS(eventId)
+      );
+      return response.data;
+    } catch (error) {
+      throw new Error(handleApiError(error));
+    }
+  },
+
+  async checkInAttendee(registrationId: string): Promise<EventRegistration> {
+    try {
+      const response = await apiClient.post<EventRegistration>(
+        API_ENDPOINTS.REGISTRATIONS.CHECK_IN(registrationId)
+      );
+      return response.data;
+    } catch (error) {
+      throw new Error(handleApiError(error));
+    }
+  },
+
+  async deleteEvent(eventId: string): Promise<void> {
+    try {
+      await apiClient.delete(API_ENDPOINTS.EVENTS.DELETE(eventId));
+    } catch (error) {
+      throw new Error(handleApiError(error));
+    }
+  },
 };
 
 // Use mock service for now
-const USE_MOCK = true;
+// Set to false to use real API server (requires server to be running)
+const USE_MOCK = false;
 
 export default USE_MOCK ? mockEventService : eventService;
 

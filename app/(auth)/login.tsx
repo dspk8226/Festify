@@ -1,10 +1,10 @@
+import { useAuth } from "@/hooks/useAuth";
+import { BORDER_RADIUS, COLORS, SHADOWS, SPACING } from "@/src/theme/theme";
+import { loginSchema, type LoginInput } from "@/utils/validation";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator } from "react-native";
-import { BORDER_RADIUS, COLORS, SHADOWS, SPACING } from "@/src/theme/theme";
-import { useAuth } from "@/hooks/useAuth";
-import { loginSchema, type LoginInput } from "@/utils/validation";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -49,7 +49,25 @@ export default function LoginScreen() {
       await login(formData);
       router.replace("/");
     } catch (error: any) {
-      Alert.alert("Login Failed", error.message || "Invalid email or password");
+      const errorMessage = error.message || "Invalid email or password";
+      Alert.alert(
+        "Login Failed", 
+        errorMessage,
+        errorMessage.includes("server") || errorMessage.includes("connect") 
+          ? [
+              { text: "OK" },
+              { 
+                text: "Check Server", 
+                onPress: () => {
+                  Alert.alert(
+                    "Server Setup",
+                    "Make sure the server is running:\n\n1. Open a terminal\n2. Run: npm run server\n3. Check the server URL in constants/api.ts\n4. Try logging in again"
+                  );
+                }
+              }
+            ]
+          : [{ text: "OK" }]
+      );
     } finally {
       setIsLoading(false);
     }
@@ -129,6 +147,14 @@ export default function LoginScreen() {
             Don't have an account? <Text style={styles.registerButtonTextBold}>Sign Up</Text>
           </Text>
         </TouchableOpacity>
+
+        {/* Admin/Organizer Help */}
+        <View style={styles.adminHelpContainer}>
+          <MaterialCommunityIcons name="shield-account" size={20} color={COLORS.textSecondary} />
+          <Text style={styles.adminHelpText}>
+            Admin/Organizer? Create your account and select your role on the next screen.
+          </Text>
+        </View>
       </View>
     </ScrollView>
   );
@@ -254,6 +280,17 @@ const styles = StyleSheet.create({
   registerButtonTextBold: {
     color: COLORS.primary,
     fontWeight: "bold",
+  },
+  adminHelpContainer: {
+    marginTop: SPACING.sm,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  adminHelpText: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    flex: 1,
+    marginLeft: SPACING.xs,
   },
 });
 

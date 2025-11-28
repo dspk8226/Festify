@@ -48,6 +48,19 @@ export default function EventDetailsScreen() {
   const handleRegister = async () => {
     if (!event) return;
     
+    // Check if user is authenticated
+    if (!user) {
+      Alert.alert(
+        "Login Required",
+        "You need to be logged in to register for events. Please log in first.",
+        [
+          { text: "Cancel", style: "cancel" },
+          { text: "Log In", onPress: () => router.push("/(auth)/login") }
+        ]
+      );
+      return;
+    }
+    
     if (isRegistered) {
       Alert.alert("Already Registered", "You are already registered for this event.");
       return;
@@ -86,7 +99,18 @@ export default function EventDetailsScreen() {
                 ]
               );
             } catch (error: any) {
-              Alert.alert("Registration Failed", error.message || "Could not register for event");
+              const errorMessage = error.message || "Could not register for event";
+              if (errorMessage.includes("Unauthorized") || errorMessage.includes("401")) {
+                Alert.alert(
+                  "Authentication Required",
+                  "Your session has expired or you're not logged in. Please log in again to register for events.",
+                  [
+                    { text: "OK", onPress: () => router.push("/(auth)/login") }
+                  ]
+                );
+              } else {
+                Alert.alert("Registration Failed", errorMessage);
+              }
             } finally {
               setIsRegistering(false);
             }
@@ -293,13 +317,39 @@ export default function EventDetailsScreen() {
         </TouchableOpacity>
 
         {isRegistered && (
-          <TouchableOpacity 
-            style={[styles.actionButton, styles.qrButton]} 
-            onPress={handleGenerateQR}
-          >
-            <MaterialCommunityIcons name="qrcode" size={20} color="#fff" />
-            <Text style={styles.actionButtonText}>View QR Pass</Text>
-          </TouchableOpacity>
+          <>
+            <TouchableOpacity 
+              style={[styles.actionButton, styles.qrButton]} 
+              onPress={handleGenerateQR}
+            >
+              <MaterialCommunityIcons name="qrcode" size={20} color="#fff" />
+              <Text style={styles.actionButtonText}>View QR Pass</Text>
+            </TouchableOpacity>
+            <TouchableOpacity 
+              style={[styles.actionButton, styles.calendarButton]} 
+              onPress={async () => {
+                if (!event) return;
+                try {
+                  const hasPermission = await calendarService.requestPermissions();
+                  if (!hasPermission) {
+                    Alert.alert("Permission Required", "Please enable calendar access in settings");
+                    return;
+                  }
+                  const eventId = await calendarService.addEventToCalendar(event);
+                  if (eventId) {
+                    Alert.alert("Success", "Event added to calendar!");
+                  } else {
+                    Alert.alert("Error", "Failed to add event to calendar");
+                  }
+                } catch (error: any) {
+                  Alert.alert("Error", error.message || "Failed to add to calendar");
+                }
+              }}
+            >
+              <MaterialCommunityIcons name="calendar-plus" size={20} color="#fff" />
+              <Text style={styles.actionButtonText}>Add to Calendar</Text>
+            </TouchableOpacity>
+          </>
         )}
       </View>
     </ScrollView>
@@ -534,6 +584,9 @@ const styles = StyleSheet.create({
   },
   qrButton: {
     backgroundColor: COLORS.accent,
+  },
+  calendarButton: {
+    backgroundColor: COLORS.info,
   },
   actionButtonText: {
     color: "#fff",

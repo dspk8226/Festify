@@ -2,38 +2,114 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Dimensions, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { BORDER_RADIUS, COLORS, SHADOWS, SPACING } from "../src/theme/theme";
+import { useAuth } from "@/hooks/useAuth";
 
 const { width } = Dimensions.get('window');
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { user } = useAuth();
 
-  const highlights = [
-    { 
-      title: "Digital Passes", 
-      icon: "ticket-confirmation",
-      description: "QR-based entry system",
-      emoji: "🎫"
+
+  // Student features
+  const studentFeatures = [
+    {
+      title: "My Dashboard",
+      icon: "view-dashboard",
+      route: "/dashboard",
+      color: COLORS.primary,
+      emoji: "📊",
+      description: "View your events and passes"
     },
-    { 
-      title: "Real-Time Updates", 
-      icon: "bell-ring",
-      description: "Never miss an event",
-      emoji: "🔔"
+    {
+      title: "Browse Events",
+      icon: "calendar",
+      route: "/events",
+      color: COLORS.accent,
+      emoji: "📅",
+      description: "Discover campus events"
     },
-    { 
-      title: "All Events in One App", 
-      icon: "calendar-multiple",
-      description: "Centralized event hub",
-      emoji: "🗓️"
+    {
+      title: "My QR Passes",
+      icon: "qrcode",
+      route: "/qr-passes",
+      color: COLORS.info,
+      emoji: "🎫",
+      description: "All your event passes"
     },
-    { 
-      title: "Connect & Engage", 
-      icon: "account-group",
-      description: "Build campus community",
-      emoji: "👥"
+    {
+      title: "My Profile",
+      icon: "account",
+      route: "/profile",
+      color: COLORS.success,
+      emoji: "👤",
+      description: "Manage your profile"
+    },
+    {
+      title: "Analytics",
+      icon: "chart-line",
+      route: "/analytics",
+      color: COLORS.warning,
+      emoji: "📈",
+      description: "View your statistics"
     },
   ];
+
+  // Organizer features
+  const organizerFeatures = [
+    {
+      title: "Organizer Dashboard",
+      icon: "view-dashboard",
+      route: "/organizer/dashboard",
+      color: COLORS.primary,
+      emoji: "📊",
+      description: "Manage your events"
+    },
+    {
+      title: "Create Event",
+      icon: "plus-circle",
+      route: "/organizer/create-event",
+      color: COLORS.accent,
+      emoji: "➕",
+      description: "Create a new event"
+    },
+    {
+      title: "Scan QR Pass",
+      icon: "qrcode-scan",
+      route: "/organizer/scanner",
+      color: COLORS.info,
+      emoji: "📷",
+      description: "Scan and validate passes"
+    },
+    {
+      title: "Browse Events",
+      icon: "calendar",
+      route: "/events",
+      color: COLORS.success,
+      emoji: "📅",
+      description: "View all events"
+    },
+    {
+      title: "Analytics",
+      icon: "chart-line",
+      route: "/analytics",
+      color: COLORS.warning,
+      emoji: "📈",
+      description: "Event performance metrics"
+    },
+    {
+      title: "My Profile",
+      icon: "account",
+      route: "/profile",
+      color: COLORS.error,
+      emoji: "👤",
+      description: "Manage your profile"
+    },
+  ];
+
+  const features = user?.role === 'organizer' || user?.role === 'admin' 
+    ? organizerFeatures 
+    : studentFeatures;
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -46,38 +122,41 @@ export default function HomeScreen() {
         </Text>
         <View style={styles.heroButtons}>
           <TouchableOpacity style={styles.btnPrimary} onPress={() => router.push("/events")}>
+            <MaterialCommunityIcons name="calendar" size={18} color="#fff" />
             <Text style={styles.btnText}>Explore Events</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.btnSecondary} onPress={() => router.push("/dashboard")}>
-            <Text style={styles.btnTextSecondary}>My Dashboard</Text>
+          <TouchableOpacity 
+            style={styles.btnSecondary} 
+            onPress={() => router.push(user?.role === 'organizer' || user?.role === 'admin' ? "/organizer/dashboard" : "/dashboard")}
+          >
+            <MaterialCommunityIcons name="view-dashboard" size={18} color="#fff" />
+            <Text style={styles.btnTextSecondary}>Dashboard</Text>
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Highlights Section */}
+      {/* Quick Access Section */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Why Choose Festify?</Text>
-        <View style={styles.highlights}>
-          {highlights.map((highlight, idx) => (
-            <View key={idx} style={styles.highlightCard}>
-              <Text style={styles.emoji}>{highlight.emoji}</Text>
-              <Text style={styles.highlightTitle}>{highlight.title}</Text>
-              <Text style={styles.highlightDescription}>{highlight.description}</Text>
-            </View>
+        <Text style={styles.sectionTitle}>
+          {user?.role === 'organizer' || user?.role === 'admin' ? 'Organizer Tools' : 'Quick Access'}
+        </Text>
+        <View style={styles.featuresGrid}>
+          {features.map((feature, idx) => (
+            <TouchableOpacity
+              key={idx}
+              style={styles.featureCard}
+              onPress={() => router.push(feature.route as any)}
+            >
+              <View style={[styles.featureIconContainer, { backgroundColor: `${feature.color}20` }]}>
+                <Text style={styles.featureEmoji}>{feature.emoji}</Text>
+              </View>
+              <Text style={styles.featureTitle}>{feature.title}</Text>
+              <Text style={styles.featureDescription}>{feature.description}</Text>
+            </TouchableOpacity>
           ))}
         </View>
       </View>
 
-      {/* CTA Section */}
-      <View style={styles.ctaSection}>
-        <Text style={styles.ctaTitle}>Join Festify</Text>
-        <Text style={styles.ctaSubtitle}>
-          Bringing Every Campus Event to Your Fingertips
-        </Text>
-        <TouchableOpacity style={styles.ctaButton}>
-          <Text style={styles.ctaButtonText}>Get Started Today</Text>
-        </TouchableOpacity>
-      </View>
     </ScrollView>
   );
 }
@@ -89,7 +168,7 @@ const styles = StyleSheet.create({
   },
   hero: { 
     backgroundColor: COLORS.primary, 
-    padding: SPACING.md, 
+    padding: SPACING.lg, 
     margin: SPACING.md,
     borderRadius: BORDER_RADIUS.lg, 
     alignItems: "center",
@@ -126,8 +205,8 @@ const styles = StyleSheet.create({
   },
   btnPrimary: { 
     backgroundColor: COLORS.accent, 
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: 0, 
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm, 
     borderRadius: BORDER_RADIUS.md,
     flex: 1,
     minWidth: 140,
@@ -135,13 +214,15 @@ const styles = StyleSheet.create({
     height: 48,
     justifyContent: "center",
     alignItems: "center",
+    flexDirection: "row",
+    gap: SPACING.xs,
     ...SHADOWS.md,
   },
   btnSecondary: { 
     borderColor: "#fff", 
     borderWidth: 2, 
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: 0, 
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm, 
     borderRadius: BORDER_RADIUS.md,
     flex: 1,
     minWidth: 140,
@@ -149,20 +230,20 @@ const styles = StyleSheet.create({
     height: 48,
     justifyContent: "center",
     alignItems: "center",
+    flexDirection: "row",
+    gap: SPACING.xs,
   },
   btnText: { 
     color: "#fff", 
     fontWeight: "bold",
     fontSize: 14,
     textAlign: "center",
-    lineHeight: 18,
   },
   btnTextSecondary: { 
     color: "#fff", 
     fontWeight: "bold",
     fontSize: 14,
     textAlign: "center",
-    lineHeight: 18,
   },
   section: {
     padding: SPACING.md,
@@ -174,13 +255,13 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.lg,
     textAlign: "center",
   },
-  highlights: { 
-    flexDirection: "row", 
-    flexWrap: "wrap", 
+  featuresGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
-    gap: SPACING.sm,
+    gap: SPACING.md,
   },
-  highlightCard: {
+  featureCard: {
     width: (width - SPACING.md * 3) / 2,
     backgroundColor: COLORS.card,
     padding: SPACING.md,
@@ -188,54 +269,28 @@ const styles = StyleSheet.create({
     alignItems: "center",
     ...SHADOWS.md,
   },
-  emoji: {
-    fontSize: 32,
+  featureIconContainer: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: SPACING.sm,
   },
-  highlightTitle: { 
-    fontSize: 16, 
-    fontWeight: "bold", 
-    color: COLORS.text, 
+  featureEmoji: {
+    fontSize: 32,
+  },
+  featureTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: COLORS.text,
     marginBottom: SPACING.xs,
     textAlign: "center",
   },
-  highlightDescription: {
+  featureDescription: {
     fontSize: 12,
     color: COLORS.textSecondary,
     textAlign: "center",
     lineHeight: 16,
-  },
-  ctaSection: {
-    backgroundColor: COLORS.accent,
-    margin: SPACING.md,
-    padding: SPACING.lg,
-    borderRadius: BORDER_RADIUS.lg,
-    alignItems: "center",
-    ...SHADOWS.lg,
-  },
-  ctaTitle: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#fff",
-    marginBottom: SPACING.sm,
-  },
-  ctaSubtitle: {
-    fontSize: 16,
-    color: "#fff",
-    textAlign: "center",
-    marginBottom: SPACING.lg,
-    opacity: 0.9,
-  },
-  ctaButton: {
-    backgroundColor: "#fff",
-    paddingHorizontal: SPACING.xl,
-    paddingVertical: SPACING.md,
-    borderRadius: BORDER_RADIUS.md,
-    ...SHADOWS.sm,
-  },
-  ctaButtonText: {
-    color: COLORS.accent,
-    fontWeight: "bold",
-    fontSize: 16,
   },
 });

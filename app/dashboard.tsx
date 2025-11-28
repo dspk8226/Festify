@@ -267,6 +267,29 @@ export default function DashboardScreen() {
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Organizer Tools (visible for Admin/Organizer) */}
+      {(user?.role === 'organizer' || user?.role === 'admin') && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Organizer Tools</Text>
+          <View style={styles.quickActions}>
+            <TouchableOpacity 
+              style={styles.quickActionCard}
+              onPress={() => router.push("/organizer/dashboard")}
+            >
+              <MaterialCommunityIcons name="cog" size={32} color={COLORS.primary} />
+              <Text style={styles.quickActionText}>Organizer Dashboard</Text>
+            </TouchableOpacity>
+            <TouchableOpacity 
+              style={styles.quickActionCard}
+              onPress={() => router.push("/organizer/scanner")}
+            >
+              <MaterialCommunityIcons name="qrcode-scan" size={32} color={COLORS.accent} />
+              <Text style={styles.quickActionText}>Scan QR</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
     </ScrollView>
   );
 }
